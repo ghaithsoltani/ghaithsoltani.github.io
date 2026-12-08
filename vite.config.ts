@@ -1,0 +1,24 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+
+// GitHub Pages:
+//  - User site (repo "ghaithsoltani.github.io") or custom domain -> base "/" (default)
+//  - Project site (repo "portfolio")                             -> set VITE_BASE="/portfolio/"
+export default defineConfig({
+  base: process.env.VITE_BASE ?? '/',
+  plugins: [react(), tailwindcss()],
+  build: {
+    target: 'es2020',
+    cssCodeSplit: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/framer-motion')) return 'motion'
+          if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) return 'react'
+          return undefined
+        },
+      },
+    },
+  },
+})
